@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  reddit_osint:
+    build: .
+    container_name: uaytech-reddit-osint
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - DATABASE_URL=sqlite:////app/data/reddit_osint.db
+      # Add credentials here if you obtain them
+      - REDDIT_CLIENT_ID=
+      - REDDIT_CLIENT_SECRET=
+      - REDDIT_USER_AGENT=Uaytech_OSINT_Reddit_Scraper_v1.0
+    restart: unless-stopped

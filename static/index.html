@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uaytech OSINT Systems - Reddit Scraper Module</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-shield-halved brand-icon"></i>
+                <div class="brand-text">
+                    <h2>UAYTECH</h2>
+                    <span>OSINT INTELLIGENCE</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <button class="menu-item active" id="menu-btn-dashboard" onclick="switchView('dashboard')">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </button>
+                <button class="menu-item" id="menu-btn-scraper" onclick="switchView('scraper')">
+                    <i class="fa-solid fa-terminal"></i> Scraper Console
+                </button>
+                <button class="menu-item" id="menu-btn-explorer" onclick="switchView('explorer')">
+                    <i class="fa-solid fa-database"></i> Database Explorer
+                </button>
+                <button class="menu-item" id="menu-btn-analyst" onclick="switchView('analyst')">
+                    <i class="fa-solid fa-user-gear"></i> Target Analyst
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">AB</div>
+                    <div class="user-details">
+                        <h4>A. Buğra Taşkent</h4>
+                        <span>Intern Engineer</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-title">
+                    <h1 id="page-title">Intelligence Dashboard</h1>
+                    <p id="page-subtitle">Overview of retrieved social media data and threat indicators.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="status-indicator live" id="scraper-status">
+                        <span class="status-dot"></span>
+                        <span id="scraper-status-text">MOCK DATABASE CONNECTED</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- VIEW: Dashboard -->
+            <section id="view-dashboard" class="content-view active">
+                <!-- Stats Row -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon post-color"><i class="fa-brands fa-reddit-alien"></i></div>
+                        <div class="stat-data">
+                            <span class="stat-label">Scraped Posts</span>
+                            <h3 id="stat-posts-count">0</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon user-color"><i class="fa-solid fa-users"></i></div>
+                        <div class="stat-data">
+                            <span class="stat-label">Profiled Users</span>
+                            <h3 id="stat-users-count">0</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon entity-color"><i class="fa-solid fa-fingerprint"></i></div>
+                        <div class="stat-data">
+                            <span class="stat-label">OSINT Entities</span>
+                            <h3 id="stat-entities-count">0</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon threat-color"><i class="fa-solid fa-skull-crossbones"></i></div>
+                        <div class="stat-data">
+                            <span class="stat-label">Threat Level</span>
+                            <h3 id="stat-threat-level">MEDIUM</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Grid -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>OSINT Target Entities Breakdown</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-entities"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Sentiment Analysis Profile</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-sentiment"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activities Table -->
+                <div class="data-section-card">
+                    <div class="section-card-header">
+                        <h3>Recent Leaked & Suspicious Entities Extracted</h3>
+                        <button class="btn btn-secondary" onclick="switchView('explorer')">View All</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="dashboard-recent-entities-table">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Entity Value</th>
+                                    <th>Context Snippet</th>
+                                    <th>Source Ref</th>
+                                    <th>Extracted At</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Scraper Console -->
+            <section id="view-scraper" class="content-view">
+                <div class="scraper-grid">
+                    <!-- Left: Control Panel -->
+                    <div class="card control-card">
+                        <h3>Social Data Retrieval Engine</h3>
+                        <p class="card-desc">Target specific subreddits or user handles to index them into our security database.</p>
+                        
+                        <div class="form-tabs">
+                            <button class="tab-btn active" id="tab-btn-subreddit" onclick="switchScrapeTab('subreddit')">Subreddit Target</button>
+                            <button class="tab-btn" id="tab-btn-user" onclick="switchScrapeTab('user')">User Target</button>
+                        </div>
+
+                        <!-- Subreddit Target Form -->
+                        <div id="form-subreddit" class="scrape-form active">
+                            <div class="form-group">
+                                <label for="input-subreddit">Subreddit Name</label>
+                                <div class="input-wrapper">
+                                    <span class="input-prefix">r/</span>
+                                    <input type="text" id="input-subreddit" placeholder="e.g. cybersecurity, osint, bitcoin" value="cybersecurity">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="range-limit">Fetch Limit: <span id="limit-val">10</span> posts</label>
+                                <input type="range" id="range-limit" min="5" max="50" step="5" value="10" oninput="document.getElementById('limit-val').innerText = this.value">
+                            </div>
+                            <button class="btn btn-primary" id="btn-trigger-subreddit" onclick="triggerSubredditScrape()">
+                                <i class="fa-solid fa-circle-play"></i> Trigger Crawl & Extract
+                            </button>
+                        </div>
+
+                        <!-- User Target Form -->
+                        <div id="form-user" class="scrape-form">
+                            <div class="form-group">
+                                <label for="input-username">Reddit Username</label>
+                                <div class="input-wrapper">
+                                    <span class="input-prefix">u/</span>
+                                    <input type="text" id="input-username" placeholder="e.g. dark_shadow_99">
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" id="btn-trigger-user" onclick="triggerUserScrape()">
+                                <i class="fa-solid fa-magnifying-glass"></i> Gather Profile Intelligence
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Console Output -->
+                    <div class="card console-card">
+                        <div class="console-header">
+                            <h3>Console Output</h3>
+                            <button class="btn-clear" onclick="clearConsole()"><i class="fa-solid fa-trash-can"></i> Clear</button>
+                        </div>
+                        <div class="console-box" id="console-output">
+                            <span class="console-line system">[SYSTEM] Uaytech Reddit Scraper active. Ready for targeting...</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Database Explorer -->
+            <section id="view-explorer" class="content-view">
+                <div class="explorer-toolbar">
+                    <div class="search-bar">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="explorer-search" placeholder="Search title, content, or entity values..." onkeyup="filterExplorerData()">
+                    </div>
+                    
+                    <div class="filter-group">
+                        <button class="filter-tab active" id="filter-btn-posts" onclick="switchExplorerTab('posts')">Posts & Comments</button>
+                        <button class="filter-tab" id="filter-btn-entities" onclick="switchExplorerTab('entities')">Extracted Entities</button>
+                        <button class="filter-tab" id="filter-btn-users" onclick="switchExplorerTab('users')">Profiled Targets</button>
+                    </div>
+                </div>
+
+                <div class="data-section-card">
+                    <div class="table-container large-table">
+                        <!-- Tables will swap dynamically -->
+                        <table class="data-table active-table" id="table-explorer-posts">
+                            <thead>
+                                <tr>
+                                    <th>Subreddit</th>
+                                    <th>Author</th>
+                                    <th>Title</th>
+                                    <th>Sentiment</th>
+                                    <th>Score</th>
+                                    <th>Scaped Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Dynamic -->
+                            </tbody>
+                        </table>
+
+                        <table class="data-table" id="table-explorer-entities">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Entity Value</th>
+                                    <th>Surrounding Context</th>
+                                    <th>Source ID</th>
+                                    <th>Source Type</th>
+                                    <th>Extracted At</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Dynamic -->
+                            </tbody>
+                        </table>
+
+                        <table class="data-table" id="table-explorer-users">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Link Karma</th>
+                                    <th>Comment Karma</th>
+                                    <th>Account Created</th>
+                                    <th>Gold User?</th>
+                                    <th>Fetched At</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Dynamic -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Target Analyst -->
+            <section id="view-analyst" class="content-view">
+                <div class="analyst-setup">
+                    <div class="card analyst-search-card">
+                        <h3>Target Profile Intelligence (TPI)</h3>
+                        <p>Generate an activity map and psychological sentiment profile of an indexed target username.</p>
+                        
+                        <div class="analyst-input-row">
+                            <div class="input-wrapper">
+                                <span class="input-prefix">u/</span>
+                                <select id="analyst-target-select" onchange="loadTargetReport()">
+                                    <option value="">-- Select an indexed target --</option>
+                                    <!-- Dynamic -->
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" onclick="loadTargetReport()">Analyze Target</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="analyst-report-container" class="analyst-report-grid">
+                    <!-- Target Header Info -->
+                    <div class="card analyst-profile-card span-full">
+                        <div class="profile-header">
+                            <div class="profile-avatar"><i class="fa-solid fa-user-secret"></i></div>
+                            <div class="profile-title">
+                                <h2 id="report-username">u/select_target</h2>
+                                <p id="report-karma">Karma stats loading...</p>
+                            </div>
+                            <div class="profile-badge" id="report-badge">SUSPICIOUS</div>
+                        </div>
+                    </div>
+
+                    <!-- Target Sentiment Map -->
+                    <div class="card">
+                        <h3>Target Sentiment & Bias Profile</h3>
+                        <p class="card-desc">Average emotional alignment of the target's contributions.</p>
+                        <div class="sentiment-indicator-box">
+                            <div class="sentiment-score-circle" id="report-sentiment-score">0.0</div>
+                            <h4 id="report-sentiment-label">NEUTRAL</h4>
+                        </div>
+                        <p class="sentiment-explanation">A positive score indicates constructive or helpful language, whereas a negative score reveals expressions of anger, threat references, or hack discussions.</p>
+                    </div>
+
+                    <!-- Target Activity Map (OSINT Timezone Guessing) -->
+                    <div class="card span-two">
+                        <h3>Target Hourly Activity Pattern (UTC)</h3>
+                        <p class="card-desc">Visualizes submission times to deduce working hours and potential timezones.</p>
+                        <div class="chart-container-large">
+                            <canvas id="chart-user-activity"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- JS Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
